@@ -25,7 +25,7 @@ small{display:block;color:var(--dim);font-size:12px}
 .me{background:var(--me);margin-left:auto}
 .avatar{float:left;width:42px;height:42px;margin-right:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background-size:cover;background-position:center}
 .sys{text-align:center;color:var(--dim);font-size:12px;margin:10px 0}
-.photo{height:96px;border-radius:12px;margin-bottom:8px}
+.photo{height:150px;border-radius:12px;margin-bottom:8px}
 .lock{text-align:center;padding-top:40px}
 .time{font:300 72px Georgia,serif;margin-bottom:28px}
 .open{background:var(--gold);color:var(--screen);border:0;border-radius:30px;padding:13px 28px;font:600 16px system-ui;margin-top:20px}
@@ -128,11 +128,17 @@ const notes=[
 /* ===================================================
    TEIL 3: GALERIE  [Titel, Unterschrift, Farbe]
    =================================================== */
+// Macht aus einer Zeichnung (SVG) ein Hintergrundbild
+function bild(inhalt){
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 150' preserveAspectRatio='xMidYMid slice'>${inhalt}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center/cover`;
+}
+
 const photos=[
-["Kolchis 275 Fotos","Land meiner Väter. Ich selbst habe das Tor hinter mir zerschlagen.","linear-gradient(#3d6b8c,#8a6a3f)"],
-["Die Argo 100 Fotos","Verfluchtes Holz, das ihn an meine Küste trug.","linear-gradient(#e0b04a,#2d4a6e)"],
-["Mein Bruder 500 Fotos","Sein Blick verfolgt mich. Ich öffne dieses Bild nicht.","#0d0a18"],
-["Meine Söhne 1000 Fotos","Dieses weiche Lachen. Zum letzten Mal betrachtet.","linear-gradient(#e7a9a0,#7a2441)"]];
+["Kolchis","Land meiner Väter. Ich selbst habe das Tor hinter mir zerschlagen.",bild("<rect width='360' height='150' fill='#e8a25c'/><circle cx='270' cy='55' r='28' fill='#ffe3a3'/><path d='M0 110L80 35L140 100L200 50L290 110Z' fill='#5b3a52'/><rect y='105' width='360' height='45' fill='#2d5f7a'/>")],
+["Die Argo","Verfluchtes Holz, das ihn an meine Küste trug.",bild("<rect width='360' height='150' fill='#2d4a6e'/><path d='M180 18V105' stroke='#f3e3c0' stroke-width='5'/><path d='M184 24Q250 55 184 88Z' fill='#f3e3c0'/><path d='M85 98H265Q245 130 180 130T85 98L70 75Z' fill='#8a5a2f'/><path d='M0 125q30-12 60 0t60 0 60 0 60 0 60 0 60 0V150H0Z' fill='#163452'/>")],
+["Mein Bruder","Sein Blick verfolgt mich. Ich öffne dieses Bild nicht.",bild("<rect width='360' height='150' fill='#0d0a18'/><rect x='130' y='22' width='100' height='106' fill='#2b2247' stroke='#8a6a3f' stroke-width='6'/><path d='M185 22L168 62L190 80L172 128' stroke='#b9aecd' stroke-width='3' fill='none'/>")],
+["Meine Söhne","Dieses weiche Lachen. Zum letzten Mal betrachtet.",bild("<rect width='360' height='150' fill='#e7a9a0'/><rect y='112' width='360' height='38' fill='#7a2441'/><circle cx='110' cy='92' r='22' fill='#e0b04a'/><path d='M92 80Q115 95 126 108' stroke='#7a2441' stroke-width='4' fill='none'/><path d='M200 100V70H240L255 45L272 55L262 66V100H252V86H212V100Z' fill='#8a5a2f'/><circle cx='208' cy='106' r='8' fill='#2b2247'/><circle cx='258' cy='106' r='8' fill='#2b2247'/>")]];
 
 /* ===================================================
    TEIL 4: GELÖSCHTE ENTWÜRFE  [An wen, Text]
