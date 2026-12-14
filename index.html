@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medeas Handy</title>
+<meta name="claude:search" content="Ein klickbares, erfundenes Smartphone der Medea aus dem Drama von Euripides. Man liest ihre Chats, Notizen, Fotos und gelöschten Entwürfe und sieht, wie sich nach außen gezeigte und wahre Gedanken unterscheiden.">
+<style>
+/* DESIGN: Farben stehen in :root */
+:root{--bg:#d9d3e3;--screen:#1b1530;--card:#2b2247;--me:#7a2441;--text:#f3edf7;--dim:#b9aecd;--gold:#e0b04a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;display:flex;justify-content:center}
+#phone{width:100%;max-width:400px;height:100%;max-height:820px;margin:auto;background:var(--screen);border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
+header{padding:16px 18px 10px;font:600 22px Georgia,serif;color:var(--gold)}
+main{flex:1;overflow-y:auto;padding:0 14px 14px}
+nav{display:flex;border-top:1px solid var(--card)}
+nav button{flex:1;background:none;border:0;color:var(--dim);padding:13px 2px;font:inherit;font-size:13px}
+nav button[aria-current=true]{color:var(--gold);font-weight:700}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold)}
+.row,.note{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit}
+small{display:block;color:var(--dim);font-size:12px}
+.msg{max-width:84%;background:var(--card);border-radius:16px;padding:9px 13px;margin:0 0 8px}
+.me{background:var(--me);margin-left:auto}
+.sys{text-align:center;color:var(--dim);font-size:12px;margin:10px 0}
+.photo{height:96px;border-radius:12px;margin-bottom:8px}
+.lock{text-align:center;padding-top:40px}
+.time{font:300 72px Georgia,serif;margin-bottom:28px}
+.open{background:var(--gold);color:var(--screen);border:0;border-radius:30px;padding:13px 28px;font:600 16px system-ui;margin-top:20px}
+del{color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="phone"><header id="h"></header><main id="m"></main><nav id="n" hidden></nav></div>
+<script>
+/* ===================================================
+   TEIL 1: CHATS  (hier darfst du Texte ändern)
+   "in"  = Nachricht an Medea
+   "me"  = Medea schreibt
+   "sys" = Regieanweisung in der Mitte
+   =================================================== */
+const chats={
+
+// 1. Prolog: Die Amme sorgt sich
+"Amme":["1. Der Anfang",[
+["sys","Medea hat von Jasons neuer Ehe erfahren"],
+["in","O Medea, wäre doch die Argo nie nach Kolchis gesegelt! Seit Tagen isst du nichts. Mach mir die Tür auf."],
+["me","Wozu soll ich noch leben? Der Mann, der mir alles war, ist der schlechteste von allen."],
+["in","Deine Söhne rufen nach dir."],
+["me","Führe sie fort. Sie sehen aus wie ihr Vater."],
+["in","Du hörst mich so wenig wie ein Fels die Brandung. Ich habe Angst vor dem, was du planst."]]],
+
+// 2. Der Chor: erst Verbündete, dann Entsetzen
+"Frauen von Korinth":["2. Der Chor",[
+["sys","Vor dem Gespräch mit Kreon"],
+["in","Wir hörten deinen Schrei durch die Mauern. Zeus sieht das Unrecht, das dir geschieht."],
+["me","Von allem, was atmet und denkt, sind wir Frauen am schlimmsten dran."],
+["me","Lieber würde ich dreimal in den Krieg ziehen, als einmal ein Kind zur Welt zu bringen."],
+["in","Sage, wie wir dir beistehen können."],
+["me","Schweigt, wenn ich einen Weg finde, ihn dafür bezahlen zu lassen."],
+["in","Wir schweigen. Gerecht ist deine Rache."],
+["sys","Nachdem Medea ihren Plan enthüllt hat"],
+["me","Von meiner Hand sollen die Söhne fallen. So zerstöre ich seine ganze Familie."],
+["in","Wir flehen dich an: Nicht die Kinder!"],
+["me","Kein anderer Weg trifft ihn so tief."],
+["in","So wirst du die unglücklichste aller Frauen sein."]]],
+
+// 3. Kreon: ein einziger Tag
+"Kreon":["3. Die Verbannung",[
+["in","Du mit deinem finsteren Blick, verlass mein Land! Und nimm deine Söhne mit."],
+["me","Weh mir! Wie ein Schiff im Sturm treibe ich, und kein Hafen ist in Sicht. Warum jagst du mich fort?"],
+["in","Du kennst dich mit dunklem Zauber aus. Ich fürchte um mein Kind."],
+["me","Ich bin nicht wütend auf dich und nicht auf deine Tochter. Nur auf ihn."],
+["in","Deine Worte klingen sanft, doch was planst du wirklich?"],
+["me","Ich flehe dich an: nur einen einzigen Tag! Erbarme dich meiner Kinder. Du bist selbst ein Vater."],
+["in","So bleibe diesen Tag. Ich fühle, dass das ein Fehler ist."]]],
+
+// 4. Jason: erst Streit, dann Täuschung
+"Jason":["4. Streit und Täuschung",[
+["sys","Der Streit"],
+["in","Ich heirate die Königstochter nicht aus Liebe. Ich sichere unseren Söhnen ein Haus."],
+["me","Du Schändlichster! Du wagst es, mir noch unter die Augen zu treten?"],
+["me","Ich bezwang für dich den Drachen, verriet den Vater, erschlug den Bruder."],
+["in","Die Liebesgöttin trieb dich dazu. Und du durftest nach Griechenland, wo Recht und Ruhm zählen."],
+["me","O Zeus, warum gabst du uns ein Zeichen für falsches Gold, doch keines für falsche Männer?"],
+["in","Deine Zunge hat dich verbannt, nicht ich. Nimm Geld für den Weg."],
+["me","Gaben eines Treulosen bringen kein Glück."],
+["sys","Die Täuschung"],
+["me","Jason, vergib. Wie dumm war meine Wut! Du sorgtest weise für uns alle."],
+["in","Nun spricht eine verständige Frau."],
+["me","Erbitte, dass die Söhne bleiben. Sie tragen deiner Braut ein feines Gewand und einen goldenen Kranz."],
+["in","Ich will sie überreden."]]],
+
+// 5. Aigeus: die Zuflucht
+"Aigeus":["5. Die Zuflucht",[
+["in","Sei gegrüßt, Medea! Warum siehst du so blass aus?"],
+["me","Jason warf mich fort, und Kreon jagt mich aus dem Land."],
+["in","Ein schändliches Werk!"],
+["me","Öffne mir Athen, und ich helfe dir, endlich Kinder zu bekommen."],
+["in","Erreichst du mein Haus aus eigener Kraft, liefere ich dich niemandem aus."],
+["me","Schwöre es bei der Erde und beim Licht des Helios."],
+["in","Ich schwöre."]]],
+
+// 6. Der Bote: das Gift hat gewirkt
+"Bote":["6. Die Nachricht",[
+["in","Fliehe, Medea! Zu Schiff, zu Wagen, wie du nur kannst!"],
+["me","Was ist geschehen, dass ich fliehen muss?"],
+["in","Die Königstochter ist tot. Aus dem goldenen Kranz brach Feuer, das Gewand verbrannte ihre Haut."],
+["me","Und Kreon?"],
+["in","Er warf sich über sein Kind und klebte an ihr wie Efeu am Lorbeer. So starb er mit."],
+["me","Keine süßere Botschaft hätte mich erreichen können."],
+["in","Frau, bist du verrückt geworden?"]]]
+};
+
+/* ===================================================
+   TEIL 2: NOTIZEN  [Überschrift, Text]
+   =================================================== */
+const notes=[
+["Die erste Nacht","O Vaterland, o Haus! Alles warf ich ins Meer für einen Mann. Nun stehe ich ohne Mutter, ohne Bruder, ohne Hafen."],
+["Nach Kreon","Glaubt er, ich hätte je vor ihm gekniet ohne Gewinn? Der Tor schenkte mir den Tag, an dem sein Haus fällt."],
+["Nach dem Streit","Er schwor mir bei den Göttern. Meint er, sie hörten nicht mehr?"],
+["Nach Aigeus","Ein Hafen ist gefunden. Und ich sah, wie ein Mann nach Söhnen hungert. Dort ist Jason verwundbar."],
+["Mein Plan","Sanfte Worte.\nDas vergiftete Geschenk.\nAuf die Nachricht warten.\nDann das Entsetzliche."],
+["Vor der Tat","Wohl weiß ich, welches Grauen ich beginne. Doch stärker als mein Rat ist mein Zorn."]];
+
+/* ===================================================
+   TEIL 3: GALERIE  [Titel, Unterschrift, Farbe]
+   =================================================== */
+const photos=[
+["Kolchis","Land meiner Väter. Ich selbst habe das Tor hinter mir zerschlagen.","linear-gradient(#3d6b8c,#8a6a3f)"],
+["Die Argo","Verfluchtes Holz, das ihn an meine Küste trug.","linear-gradient(#e0b04a,#2d4a6e)"],
+["Mein Bruder","Sein Blick verfolgt mich. Ich öffne dieses Bild nicht.","#0d0a18"],
+["Meine Söhne","Dieses weiche Lachen. Zum letzten Mal betrachtet.","linear-gradient(#e7a9a0,#7a2441)"]];
+
+/* ===================================================
+   TEIL 4: GELÖSCHTE ENTWÜRFE  [An wen, Text]
+   =================================================== */
+const drafts=[
+["An Jason","Ein Wort des Dankes, ein einziges, und meine Wut wäre verflogen."],
+["An die Frauen","Vergesst, was ich gesagt habe. Ich führe die Kinder mit mir fort."],
+["An mich selbst","Weh! Was schaut ihr mich an, Kinder? Was lacht ihr euer letztes Lachen? Ich vermag es nicht."],
+["Wenig später","Sollen meine Feinde über mich lachen? Sei stark, mein Herz!"],
+["An mich selbst","Ihn zu verwunden, verwunde ich mich doppelt."],
+["An meine Söhne","Gebt eurer Mutter die Hand. O liebste Hand, o liebster Mund! Ich wollte eure Hochzeit schmücken. Doch nun"]];
+
+/* ===================================================
+   TEIL 5: TECHNIK  (ab hier nichts ändern)
+   =================================================== */
+const h=document.getElementById('h'),m=document.getElementById('m'),n=document.getElementById('n');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+const card=(box,title,body,cls='note')=>{const d=el(box,cls,title);const s=el('small','',body);s.style.whiteSpace='pre-line';d.append(s);m.append(d);return d};
+// Die Tabs der unteren Leiste
+const views={
+Chats(){for(const[k,v]of Object.entries(chats))card('button',k,v[0],'row').onclick=()=>chat(k)},
+Notizen(){notes.forEach(x=>card('div',x[0],x[1]))},
+Galerie(){photos.forEach(p=>{const i=el('div','photo','');i.style.background=p[2];m.append(i);card('div',p[0],p[1])})},
+"Gelöscht"(){m.append(el('p','sys','Wird in 1 Tag endgültig gelöscht'));drafts.forEach(x=>card('div',x[0],x[1]))}};
+// Einen Tab anzeigen
+function show(t){h.textContent=t;m.textContent='';m.scrollTop=0;views[t]();[...n.children].forEach(b=>b.setAttribute('aria-current',b.textContent===t))}
+// Einen Chat öffnen
+function chat(k){h.textContent=k;m.textContent='';m.scrollTop=0;chats[k][1].forEach(x=>m.append(el('p',x[0]==='sys'?'sys':'msg '+(x[0]==='me'?'me':''),x[1])));const b=el('button','row','Zurück zu den Chats');b.onclick=()=>show('Chats');m.append(b)}
+Object.keys(views).forEach(t=>{const b=el('button','',t);b.onclick=()=>show(t);n.append(b)});
+const end=el('button','','Ende');end.onclick=()=>lock(true);n.append(end);
+// Sperrbildschirm am Anfang und am Ende
+function lock(final){n.hidden=true;h.textContent='';m.textContent='';const d=el('div','lock','');d.append(el('div','time',final?'––:––':'05:47'));
+(final?[["Frauen von Korinth","Was hast du getan?"],["Jason","Öffne die Tür!"],["Helios","Mein Wagen steht für dich bereit."]]:[["Jason","Ich muss dir von meiner Hochzeit berichten."],["Kreon","Du sollst mein Land verlassen."]]).forEach(x=>{const c=el('div','note',x[0]);c.append(el('small','',x[1]));d.append(c)});
+const b=el('button','open',final?'Von vorn':'Entsperren');b.onclick=()=>{if(final)lock(false);else{n.hidden=false;show('Chats')}};d.append(b);m.append(d)}
+lock(false);
+</script>
+</body>
+</html>
