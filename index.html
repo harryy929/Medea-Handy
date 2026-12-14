@@ -23,6 +23,7 @@ button:focus-visible{outline:2px solid var(--gold)}
 small{display:block;color:var(--dim);font-size:12px}
 .msg{max-width:84%;background:var(--card);border-radius:16px;padding:9px 13px;margin:0 0 8px}
 .me{background:var(--me);margin-left:auto}
+.avatar{float:left;width:42px;height:42px;margin-right:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background-size:cover;background-position:center}
 .sys{text-align:center;color:var(--dim);font-size:12px;margin:10px 0}
 .photo{height:96px;border-radius:12px;margin-bottom:8px}
 .lock{text-align:center;padding-top:40px}
@@ -150,16 +151,34 @@ const drafts=[
 const h=document.getElementById('h'),m=document.getElementById('m'),n=document.getElementById('n');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 const card=(box,title,body,cls='note')=>{const d=el(box,cls,title);const s=el('small','',body);s.style.whiteSpace='pre-line';d.append(s);m.append(d);return d};
+// PROFILBILDER: [Symbol oder Bilddatei, Hintergrundfarbe]
+// Eigenes Bild: statt des Symbols z. B. 'jason.jpg' eintragen
+const avatars={
+"Amme":['🕯️','#6b5b3e'],
+"Frauen von Korinth":['🏛️','#3d6b8c'],
+"Kreon":['👑','#7a2441'],
+"Jason":['⛵','#2d4a6e'],
+"Aigeus":['🤝','#4a6b4a'],
+"Bote":['📜','#8a6a3f']};
+function avatar(k){
+  const [bild,farbe]=avatars[k];
+  const a=el('span','avatar','');
+  a.style.background=farbe;
+  if(bild.includes('.'))a.style.backgroundImage=`url("${bild}")`;
+  else a.textContent=bild;
+  return a;
+}
+
 // Die Tabs der unteren Leiste
 const views={
-Chats(){for(const[k,v]of Object.entries(chats))card('button',k,v[0],'row').onclick=()=>chat(k)},
+Chats(){for(const[k,v]of Object.entries(chats)){const c=card('button',k,v[0],'row');c.prepend(avatar(k));c.onclick=()=>chat(k)}},
 Notizen(){notes.forEach(x=>card('div',x[0],x[1]))},
 Galerie(){photos.forEach(p=>{const i=el('div','photo','');i.style.background=p[2];m.append(i);card('div',p[0],p[1])})},
 "Gelöscht"(){m.append(el('p','sys','Wird in 1 Tag endgültig gelöscht'));drafts.forEach(x=>card('div',x[0],x[1]))}};
 // Einen Tab anzeigen
 function show(t){h.textContent=t;m.textContent='';m.scrollTop=0;views[t]();[...n.children].forEach(b=>b.setAttribute('aria-current',b.textContent===t))}
 // Einen Chat öffnen
-function chat(k){h.textContent=k;m.textContent='';m.scrollTop=0;chats[k][1].forEach(x=>m.append(el('p',x[0]==='sys'?'sys':'msg '+(x[0]==='me'?'me':''),x[1])));const b=el('button','row','Zurück zu den Chats');b.onclick=()=>show('Chats');m.append(b)}
+function chat(k){h.textContent=k;h.prepend(avatar(k));m.textContent='';m.scrollTop=0;chats[k][1].forEach(x=>m.append(el('p',x[0]==='sys'?'sys':'msg '+(x[0]==='me'?'me':''),x[1])));const b=el('button','row','Zurück zu den Chats');b.onclick=()=>show('Chats');m.append(b)}
 Object.keys(views).forEach(t=>{const b=el('button','',t);b.onclick=()=>show(t);n.append(b)});
 const end=el('button','','Ende');end.onclick=()=>lock(true);n.append(end);
 // Sperrbildschirm am Anfang und am Ende
