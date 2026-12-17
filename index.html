@@ -157,8 +157,7 @@ const drafts=[
 const h=document.getElementById('h'),m=document.getElementById('m'),n=document.getElementById('n');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 const card=(box,title,body,cls='note')=>{const d=el(box,cls,title);const s=el('small','',body);s.style.whiteSpace='pre-line';d.append(s);m.append(d);return d};
-// PROFILBILDER: [Symbol oder Bilddatei, Hintergrundfarbe]
-// Eigenes Bild: statt des Symbols z. B. 'jason.jpg' eintragen
+
 const avatars={
 "Amme":['🕯️','#6b5b3e'],
 "Frauen von Korinth":['🏛️','#3d6b8c'],
