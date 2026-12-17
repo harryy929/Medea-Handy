@@ -36,7 +36,7 @@ del{color:var(--dim)}
 <div id="phone"><header id="h"></header><main id="m"></main><nav id="n" hidden></nav></div>
 <script>
 /* ===================================================
-   TEIL 1: CHATS  (hier darfst du Texte ändern)
+   TEIL 1: CHATS  
    "in"  = Nachricht an Medea
    "me"  = Medea schreibt
    "sys" = Regieanweisung in der Mitte
@@ -189,7 +189,7 @@ Object.keys(views).forEach(t=>{const b=el('button','',t);b.onclick=()=>show(t);n
 const end=el('button','','Ende');end.onclick=()=>lock(true);n.append(end);
 // Sperrbildschirm am Anfang und am Ende
 function lock(final){n.hidden=true;h.textContent='';m.textContent='';const d=el('div','lock','');d.append(el('div','time',final?'––:––':'05:47'));
-(final?[["Frauen von Korinth","Was hast du getan?"],["Jason","Öffne die Tür!"],["Helios","Mein Wagen steht für dich bereit."]]:[["Jason","Ich muss dir von meiner Hochzeit berichten."],["Kreon","Du sollst mein Land verlassen."]]).forEach(x=>{const c=el('div','note',x[0]);c.append(el('small','',x[1]));d.append(c)});
+(final?[["Frauen von Korinth","Was hast du getan?"],["Jason","18 verpasste Anrufe"],["Helios","Mein Wagen steht für dich bereit."]]:[["Jason","Ich muss dir von meiner Hochzeit berichten."],["Kreon","Du sollst mein Land verlassen."]]).forEach(x=>{const c=el('div','note',x[0]);c.append(el('small','',x[1]));d.append(c)});
 const b=el('button','open',final?'Von vorn':'Entsperren');b.onclick=()=>{if(final)lock(false);else{n.hidden=false;show('Chats')}};d.append(b);m.append(d)}
 lock(false);
 </script>
